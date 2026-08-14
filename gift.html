@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Surprise ❤️</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+html,body{
+    width:100%;
+    min-height:100%;
+    background:#030207;
+    color:#fff;
+    font-family:Arial,Helvetica,sans-serif;
+    overflow:hidden;
+}
+
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:0;
+}
+
+#app{
+    position:relative;
+    z-index:2;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:25px;
+}
+
+.screen{
+    position:absolute;
+    width:min(92vw,720px);
+    text-align:center;
+    opacity:0;
+    transform:translateY(35px) scale(.96);
+    pointer-events:none;
+    transition:opacity .8s ease,transform .8s ease;
+}
+
+.screen.active{
+    opacity:1;
+    transform:translateY(0) scale(1);
+    pointer-events:auto;
+}
+
+.card{
+    padding:38px 28px;
+    border-radius:28px;
+    background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,160,220,.18);
+    backdrop-filter:blur(16px);
+    box-shadow:0 25px 90px rgba(0,0,0,.5);
+}
+
+h1{
+    font-size:clamp(35px,8vw,70px);
+    margin-bottom:18px;
+    text-shadow:0 0 12px rgba(255,80,180,.8),0 0 40px rgba(255,20,140,.45);
+}
+
+h2{
+    font-size:clamp(25px,6vw,45px);
+    margin-bottom:15px;
+}
+
+p{
+    line-height:1.7;
+    color:rgba(255,255,255,.78);
+    font-size:clamp(16px,3vw,21px);
+}
+
+.small{
+    margin-top:12px;
+    font-size:13px;
+    color:rgba(255,255,255,.4);
+}
+
+button{
+    border:0;
+    cursor:pointer;
+    color:#fff;
+    background:linear-gradient(135deg,#ff3f9d,#963cff);
+    padding:15px 29px;
+    border-radius:999px;
+    font-size:17px;
+    font-weight:700;
+    margin-top:28px;
+    box-shadow:0 0 20px rgba(255,60,160,.4),0 12px 35px rgba(0,0,0,.35);
+    transition:.2s;
+}
+
+button:hover{transform:translateY(-3px) scale(1.03)}
+button:active{transform:scale(.95)}
+
+.option{
+    display:block;
+    width:min(100%,500px);
+    margin:12px auto;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,160,220,.15);
+    box-shadow:none;
+}
+
+.option:hover{
+    background:rgba(255,80,180,.18);
+}
+
+.progress{
+    margin-top:22px;
+    font-size:12px;
+    color:rgba(255,255,255,.35);
+}
+
+.heart{
+    font-size:70px;
+    animation:float 2.8s ease-in-out infinite;
+    margin-bottom:15px;
+}
+
+@keyframes float{
+    50%{transform:translateY(-12px) scale(1.04)}
+}
+
+.loading{
+    width:220px;
+    height:5px;
+    border-radius:10px;
+    overflow:hidden;
+    background:rgba(255,255,255,.1);
+    margin:25px auto 0;
+}
+
+.loading span{
+    display:block;
+    height:100%;
+    width:0;
+    background:#ff55ad;
+    box-shadow:0 0 15px #ff55ad;
+    transition:width linear;
+}
+
+.lock{
+    font-size:75px;
+    margin-bottom:15px;
+}
+
+.gift-area{
+    width:250px;
+    height:260px;
+    position:relative;
+    margin:25px auto 0;
+    cursor:pointer;
+    filter:drop-shadow(0 25px 35px rgba(0,0,0,.5));
+}
+
+.gift{
+    position:absolute;
+    left:28px;
+    right:28px;
+    bottom:10px;
+    height:155px;
+    border-radius:9px;
+    background:linear-gradient(135deg,#ff4d9d,#b91f6b);
+    box-shadow:inset 0 0 25px rgba(255,255,255,.13),0 0 35px rgba(255,30,140,.3);
+}
+
+.gift:before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    width:35px;
+    height:100%;
+    transform:translateX(-50%);
+    background:linear-gradient(90deg,#ffd15b,#fff0a0,#e7ad3e);
+}
+
+.lid{
+    position:absolute;
+    left:15px;
+    right:15px;
+    top:50px;
+    height:52px;
+    border-radius:9px;
+    background:linear-gradient(135deg,#ff69ae,#db287d);
+    z-index:4;
+    transform-origin:left bottom;
+    transition:1.3s cubic-bezier(.2,.8,.2,1);
+}
+
+.lid:before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    width:35px;
+    height:100%;
+    transform:translateX(-50%);
+    background:linear-gradient(90deg,#ffd15b,#fff0a0,#e7ad3e);
+}
+
+.bow{
+    position:absolute;
+    left:50%;
+    top:17px;
+    width:25px;
+    height:25px;
+    transform:translateX(-50%);
+    background:#ffd15b;
+    border-radius:50%;
+    z-index:7;
+}
+
+.bow:before,.bow:after{
+    content:"";
+    position:absolute;
+    width:62px;
+    height:40px;
+    border:10px solid #ffd15b;
+    border-radius:50%;
+    top:-7px;
+}
+
+.bow:before{right:0;transform:rotate(28deg)}
+.bow:after{left:0;transform:scaleX(-1) rotate(28deg)}
+
+.gift-area.open .lid{
+    transform:translateY(-80px) rotate(-13deg);
+}
+
+.gift-area.open .bow{
+    opacity:0;
+}
+
+.photo{
+    width:min(100%,390px);
+    max-height:330px;
+    object-fit:cover;
+    border-radius:20px;
+    margin:25px auto 0;
+    box-shadow:0 0 35px rgba(255,60,170,.35);
+    display:none;
+}
+
+.final{
+    max-height:88vh;
+    overflow:auto;
+}
+
+.final::-webkit-scrollbar{width:0}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div id="app">
+
+<!-- 1 -->
+<section class="screen active" id="s1">
+<div class="card">
+<div class="heart">💗</div>
+<h1>Hey, you. Jee Jee aap </h1>
+<p>
+Maine kuchh banayaa apkay liyee lakinnn.<br>
+aikkk chotuuuu sa masla hai but masla hai piyara sa hehe meray jesaa...
+</p>
+<p class="small">It would be extremely boring agar asay hi dy diya jaye gift haina.</p>
+<button onclick="go(2)">Isko dabao naaa ✨</button>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="screen" id="s2">
+<div class="card">
+<h2>So...</h2>
+<p>
+Before you get your surprise,<br>
+meray qs ka jawabbb douuu hehehehehehe.
+</p>
+<button onclick="go(3)">kyyaaaaaaaa? 👀</button>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="screen" id="s3">
+<div class="card">
+<h2>pehlaa sawaal</h2>
+<p id="q1"></p>
+<div id="answers1"></div>
+<div class="progress">1 / 3</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="screen" id="s4">
+<div class="card">
+<h2>achawww beitayyy 🤨</h2>
+<p>
+Interesting answer.
+<br>
+bilkull saahiiii baaaat haii mmuwaahh.
+</p>
+<p class="small">ab meri apkay uper nazar haii hmm hmmm hmmmm .</p>
+<button onclick="go(5)">Next</button>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="screen" id="s5">
+<div class="card">
+<h2>dussraa sawaall</h2>
+<p id="q2"></p>
+<div id="answers2"></div>
+<div class="progress">2 / 3</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="screen" id="s6">
+<div class="card">
+<div class="heart">😭</div>
+<h2>achawww jeeee???.</h2>
+<p>
+Okay. I love you meri jaaan.
+<br>
+You may continue.
+</p>
+<button onclick="go(7)">isko dabaaaoo </button>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="screen" id="s7">
+<div class="card">
+<h2>laast questionnn.</h2>
+<p id="q3"></p>
+<div id="answers3"></div>
+<div class="progress">3 / 3</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="screen" id="s8">
+<div class="card">
+<div class="lock">🔐</div>
+<h2>mubarak ho apnay topp kiyaaa yayyyyyy.</h2>
+<p>
+iskaa mtlb i can show the gifaaatt...
+</p>
+<button onclick="go(9)">gifat leinay ky liye isko dabaa deinn  🎁</button>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="screen" id="s9">
+<div class="card">
+<h2>rukooooo shittt.</h2>
+<p>
+mein to bhool gi geyaa kuchhhh.
+</p>
+<button onclick="go(10)">kya bhool gaye zeee budhuuu?? huh?</button>
+</div>
+</section>
+
+<!-- 10 -->
+<section class="screen" id="s10">
+<div class="card">
+<h2>Inteezar kro. 😌</h2>
+<p>
+wait krein ab thora sa surprise wait ky bagir nahi miltay naa
+<br>
+i lovee you for the wait hehe.
+</p>
+<div class="loading"><span id="bar"></span></div>
+<p class="small" id="loadingText">Preparing something...</p>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="screen" id="s11">
+<div class="card">
+<div class="lock">📦</div>
+<h2>Okay.</h2>
+<p>
+donee its readyy.
+<br>
+pakkii baaaat.
+<br><br>
+Probably.
+</p>
+<button onclick="go(12)">isko dabao dabao dabao dabaoo</button>
+</div>
+</section>
+
+<!-- 12 -->
+<section class="screen" id="s12">
+<div class="card">
+<h2>One last thing pakkaaaaaa...</h2>
+<p>
+I need you to promise you won't judge me
+<br>
+obvvv you wontt hahahahaha.
+</p>
+<button onclick="go(13)">I promise ❤️ ab bs kardow zee huhh</button>
+</div>
+</section>
+
+<!-- 13 -->
+<section class="screen" id="s13">
+<div class="card">
+<h2>Here we go...</h2>
+<p>
+bs ab lastt iskay baad koi or trickk nahii pakkaa .
+<br>
+promise koi or trick nahi hai.
+</p>
+<button onclick="go(14)">I don't believe you zeeee 😭</button>
+</div>
+</section>
+
+<!-- 14 -->
+<section class="screen" id="s14">
+<div class="card">
+<h2>haha.</h2>
+<p>
+bachuuuu kesaa trick kar diaa naaa.
+<br>
+chalo ab daba do iskoo muuwaahh💖.
+</p>
+<button onclick="go(15)">Fine 😭</button>
+</div>
+</section>
+
+<!-- 15 -->
+<section class="screen" id="s15">
+<div class="card">
+<h2>Okay soo ab sach meinnn.</h2>
+<p>Open the box.</p>
+
+<div class="gift-area" id="gift" onclick="openGift()">
+<div class="gift"></div>
+<div class="lid"></div>
+<div class="bow"></div>
+</div>
+
+<p class="small" id="giftHint">Tap kro na 🎁</p>
+</div>
+</section>
+
+<!-- 16 -->
+<section class="screen" id="s16">
+<div class="card final">
+<div class="heart">💖</div>
+<h1 id="finalTitle"></h1>
+<p id="finalMessage"></p>
+
+<img class="photo" id="photo" src="her-photo.jpg" alt="A memory">
+
+<button onclick="go(17)">Heinnn.... or bhi hai abhi???</button>
+</div>
+</section>
+
+<!-- 17 -->
+<section class="screen" id="s17">
+<div class="card">
+<div class="heart">🥹</div>
+<h2>Of course there is.</h2>
+<p>
+Apko lga ituu si baat ky liye itna zyadaa tung kru ga hehe?
+</p>
+<button onclick="go(18)">isko bhi dabaa dou ab ❤️</button>
+</div>
+</section>
+
+<!-- 18 -->
+<section class="screen" id="s18">
+<div class="card final">
+<h1>HAPPI BADAY DAY TOOO JUU HAPPPY BADAYY HAPPY BAADAY HAPPY BADAY TUU JUUU ESSSUU JEEE </h1>
+<p id="longMessage"></p>
+<button onclick="go(19)">JEE JEE YEH BHI DABANA</button>
+</div>
+</section>
+
+<!-- 19 -->
+<section class="screen" id="s19">
+<div class="card">
+<div class="heart">🎂❤️</div>
+<h1>Happy Birthday Meri Jaan.</h1>
+<p>
+I hope you smiled at least a little.
+<br><br>
+Because that was the whole point.
+</p>
+<p class="small">Made with entirely too much loveeeeee.</p>
+</div>
+</section>
+
+</div>
+
+<script>
+
+/*
+=========================================================
+EDIT ONLY THIS SECTION
+=========================================================
+*/
+
+const CONFIG = {
+
+    herName: "Essu",
+
+    question1:
+        "Who is obviously the luckier person in this relationship?",
+
+    answers1: [
+        "Me 😌",
+        "You obviously ❤️",
+        "We're both lucky"
+    ],
+
+    question2:
+        "If I gave you one giant hug right now, what would you do?",
+
+    answers2: [
+        "Never let go",
+        "Pretend to be annoyed 😭",
+        "Hug you even tighter ❤️"
+    ],
+
+    question3:
+        "What do you think this entire website is secretly leading to?",
+
+    answers3: [
+        "A gift 🎁",
+        "A love letter 💌",
+        "You trying to make me emotional"
+    ],
+
+    finalTitle:
+        "Happy Birthday, Essu meri piyari si Jaan ❤️",
+
+    finalMessage:
+        "You are the bestest thing happend to mee jaanuu. " +
+        "I hope today reminds you just how loved you are. " +
+        "And yes, i will give you butterflies all my lifee hehe. " +
+        "You're welcome. ❤️",
+
+    longMessage:
+        "Happy birthday, my love. ❤️ " +
+        "I wanted to make you something instead of just sending a normal birthday message, " +
+        "because you deserve more than a few words typed into a chat. " +
+        "Every little screen, every stupid question, every unnecessary delay was made " +
+        "just to make you smile. I hope this year brings you everything you deserve, " +
+        "and I hope I get to be there for a lot of it. " +
+        "Thank you for being you. I love you more than this ridiculously dramatic website " +
+        "could ever explain.",
+
+    // Put a photo called "her-photo.jpg" beside this file
+    // and change showPhoto to true.
+    showPhoto: false
+};
+
+
+/*
+=========================================================
+ENGINE
+=========================================================
+*/
+
+document.title = "For " + CONFIG.herName + " ❤️";
+
+document.getElementById("q1").textContent = CONFIG.question1;
+document.getElementById("q2").textContent = CONFIG.question2;
+document.getElementById("q3").textContent = CONFIG.question3;
+
+document.getElementById("finalTitle").textContent =
+    CONFIG.finalTitle.replaceAll("MY LOVE", CONFIG.herName);
+
+document.getElementById("finalMessage").textContent =
+    CONFIG.finalMessage.replaceAll("MY LOVE", CONFIG.herName);
+
+document.getElementById("longMessage").textContent =
+    CONFIG.longMessage.replaceAll("MY LOVE", CONFIG.herName);
+
+if(CONFIG.showPhoto){
+    document.getElementById("photo").style.display = "block";
+}
+
+function makeAnswers(id, answers, next){
+    const box = document.getElementById(id);
+
+    answers.forEach((answer,index)=>{
+        const b = document.createElement("button");
+        b.className = "option";
+        b.textContent = answer;
+        b.onclick = ()=>go(next);
+        box.appendChild(b);
+    });
+}
+
+makeAnswers("answers1", CONFIG.answers1, 4);
+makeAnswers("answers2", CONFIG.answers2, 6);
+makeAnswers("answers3", CONFIG.answers3, 8);
+
+
+const screens = [];
+
+for(let i=1;i<=19;i++){
+    screens.push(document.getElementById("s"+i));
+}
+
+let current = 0;
+
+function go(number){
+
+    screens.forEach(s=>s.classList.remove("active"));
+
+    setTimeout(()=>{
+        screens[number-1].classList.add("active");
+    },100);
+
+    current = number;
+
+    if(number === 10){
+        startLoading();
+    }
+}
+
+function startLoading(){
+
+    const bar = document.getElementById("bar");
+    const text = document.getElementById("loadingText");
+
+    bar.style.width = "0%";
+
+    const messages = [
+        "Preparing something...",
+        "Adding unnecessary sparkles...",
+        "Making it unnecessarily dramatic...",
+        "Checking if you're still there...",
+        "Almost ready...",
+        "Okay this is taking longer than expected...",
+        "Done ❤️"
+    ];
+
+    let progress = 0;
+
+    const timer = setInterval(()=>{
+
+        progress += 1;
+
+        bar.style.width = progress + "%";
+
+        if(progress % 15 === 0){
+            text.textContent =
+                messages[Math.min(
+                    Math.floor(progress / 15),
+                    messages.length-1
+                )];
+        }
+
+        if(progress >= 100){
+            clearInterval(timer);
+
+            setTimeout(()=>{
+                go(11);
+            },700);
+        }
+
+    },55);
+}
+
+
+function openGift(){
+
+    const gift = document.getElementById("gift");
+
+    if(gift.classList.contains("open")) return;
+
+    gift.classList.add("open");
+
+    document.getElementById("giftHint").textContent =
+        "Opening your surprise... ✨";
+
+    burst();
+
+    setTimeout(()=>{
+        go(16);
+    },1500);
+}
+
+
+/*
+=========================================================
+BACKGROUND
+=========================================================
+*/
+
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+let stars = [];
+let particles = [];
+
+function resize(){
+
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+
+    stars=[];
+
+    for(let i=0;i<220;i++){
+
+        stars.push({
+            x:Math.random()*innerWidth,
+            y:Math.random()*innerHeight,
+            r:.4+Math.random()*1.5,
+            phase:Math.random()*Math.PI*2,
+            speed:.3+Math.random()*1.2
+        });
+    }
+}
+
+resize();
+addEventListener("resize",resize);
+
+function burst(){
+
+    for(let i=0;i<130;i++){
+
+        const angle=Math.random()*Math.PI*2;
+        const speed=2+Math.random()*8;
+
+        particles.push({
+            x:innerWidth/2,
+            y:innerHeight/2,
+            vx:Math.cos(angle)*speed,
+            vy:Math.sin(angle)*speed,
+            life:1,
+            size:2+Math.random()*4
+        });
+    }
+}
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    const t=performance.now()/1000;
+
+    stars.forEach(s=>{
+
+        const alpha=.2+Math.sin(t*s.speed+s.phase)*.25;
+
+        ctx.beginPath();
+        ctx.fillStyle=`rgba(255,190,230,${Math.max(alpha,.03)})`;
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fill();
+    });
+
+    particles.forEach((p,i)=>{
+
+        p.x+=p.vx;
+        p.y+=p.vy;
+        p.vy+=.04;
+        p.life-=.016;
+
+        ctx.beginPath();
+        ctx.fillStyle=`rgba(255,90,190,${Math.max(p.life,0)})`;
+        ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+        ctx.fill();
+
+        if(p.life<=0) particles.splice(i,1);
+    });
+}
+
+animate();
+
+</script>
+</body>
+</html>
